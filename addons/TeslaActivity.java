@@ -21,7 +21,7 @@ public final class TeslaActivity extends Activity {
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);handle(i);}
     private void handle(Intent i){
         Uri uri=i==null?null:i.getData();
-        if(uri==null||!"com.jk.modelypilot.ultimate".equals(uri.getScheme())||!"/oauth".equals(uri.getPath()))return;
+        if(uri==null||!"com.jk.modelypilot.connected".equals(uri.getScheme())||!"/oauth".equals(uri.getPath()))return;
         job("계정 연결 승인 처리",()->{TeslaBridge.callback(this,uri);return "테슬라 연동 승인이 완료되었습니다.";},true);
     }
     private TextView label(String value,int size){TextView t=new TextView(this);t.setText(value);t.setTextColor(Color.WHITE);t.setTextSize(size);t.setPadding(8,10,8,10);return t;}
@@ -39,10 +39,10 @@ public final class TeslaActivity extends Activity {
         state=label(TeslaBridge.connected(this)?"● 연결 토큰 등록됨 (차량 조회로 확인하세요)":"○ 아직 연결되지 않음",14);root.addView(state);
         add("1. Teslemetry 계정·요금제 안내",()->open("https://teslemetry.com/"));
         add("2. 계정 OAuth 연결 시작 (PKCE)",()->job("보안 로그인 준비",()->TeslaBridge.begin(this),false));
-        add("3. Teslemetry 액세스 토큰 직접 등록",this::manualToken);
+        hint("OAuth 승인 후 자동 연결됩니다. 차량 암호·액세스 토큰을 직접 입력하지 마세요.");
         add("4. 내 차량 목록 불러오기",()->job("차량 목록 조회",()->showVehicles(TeslaBridge.vehicles(this)),true));
         add("5. 선택한 차량 상태 조회",()->job("상태 조회",()->summary(TeslaBridge.status(this,false)),true));
-        add("6. Tesla 가상키 등록 열기",()->open("https://www.tesla.com/_ak/teslemetry.com"));
+        add("6. Tesla 가상키 등록 열기",()->open("https://teslemetry.com/key"));
         hint("원격 명령 전 Tesla 공식 앱에서 Teslemetry 가상키를 차량에 추가해야 합니다. 외부 서비스 요금 및 요청 수 제한이 적용될 수 있습니다.");
         TextView vin=label("선택 VIN: "+getSharedPreferences("pilot",MODE_PRIVATE).getString("selected_tesla_vin","없음"),14);root.addView(vin);
         add("선택 VIN 수동 입력 (본인 차량만)",this::setVin);
