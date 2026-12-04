@@ -29,11 +29,13 @@ activity='''        <activity android:name=".TeslaActivity" android:exported="tr
             </intent-filter>
         </activity>
 '''
-m=m.replace(marker,activity+marker)\nm=m.replace("com.jk.modelypilot.ultimate", "com.jk.modelypilot.connected")
+m=m.replace(marker,activity+marker)
+m=m.replace("com.jk.modelypilot.ultimate", "com.jk.modelypilot.connected")
 manifest.write_text(m,encoding="utf-8")
 
 gradle=root/"app/build.gradle"
 b=gradle.read_text(encoding="utf-8")
 b=b.replace("versionCode 30","versionCode 40").replace("versionName '3.0.0-ultimate'","versionName '4.0.0-connected'")
-b=b.replace("com.jk.modelypilot.ultimate","com.jk.modelypilot.connected")\ngradle.write_text(b,encoding="utf-8")
+b=b.replace("com.jk.modelypilot.ultimate","com.jk.modelypilot.connected")
+gradle.write_text(b,encoding="utf-8")
 print("Tesla bridge, OAuth callback, vehicle controls and v4 navigation added.")
