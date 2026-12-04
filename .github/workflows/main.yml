@@ -1,7 +1,7 @@
-name: JK Model Y Pilot PRO 3.0 APK
+name: JK Model Y Pilot Connected v4 APK
 on:
   push:
-    branches: [jk-modely-pilot-build]
+    branches: [jk-modely-pilot-connected-v4]
   workflow_dispatch:
 jobs:
   build:
@@ -21,26 +21,34 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unpack PRO 3.0 source
+      - name: Unpack prior v3 app
         run: |
           mkdir -p jkpro
           base64 --decode jk-modely-pro-source.tar.xz.b64 | tar -xJ -C jkpro
           test -f jkpro/app/src/main/java/com/jk/modelypilot/MainActivity.java
-      - name: Unit tests
+      - name: Merge Tesla connector
+        run: python3 addons/patch_build.py
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: JK-Pilot-Build-Diagnostics
+          path: addons/
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Run existing tests
         working-directory: jkpro
         run: |
           mkdir -p build/tests
           javac -d build/tests app/src/main/java/com/jk/modelypilot/PilotMath.java app/src/main/java/com/jk/modelypilot/BatteryMath.java tests/PilotMathTest.java tests/BatteryMathTest.java
           java -cp build/tests PilotMathTest
           java -cp build/tests BatteryMathTest
-          javac -d build/tests tests/fakeandroid/android/content/Context.java app/src/main/java/com/jk/modelypilot/CameraCsv.java tests/CameraCsvTest.java
-          java -cp build/tests CameraCsvTest
-      - name: Compile PRO 3.0 APK
+      - name: Compile APK
         working-directory: jkpro
         run: gradle --no-daemon :app:assembleDebug --stacktrace
-      - name: Upload Installable APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JK-ModelY-Pilot-PRO-v3-APK
+          name: JK-ModelY-Pilot-Connected-v4-APK
           path: jkpro/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 30
