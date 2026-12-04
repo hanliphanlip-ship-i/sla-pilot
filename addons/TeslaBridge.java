@@ -13,7 +13,7 @@ import java.net.*;
 import java.util.*;
 
 public final class TeslaBridge {
-    public static final String REDIRECT="com.jk.modelypilot.ultimate:/oauth";
+    public static final String REDIRECT="com.jk.modelypilot.connected:/oauth";
     private static final String DISCOVERY="https://api.teslemetry.com/.well-known/oauth-authorization-server";
     private static final String API="https://api.teslemetry.com";
     private static final SecureRandom RNG=new SecureRandom();
@@ -131,7 +131,7 @@ public final class TeslaBridge {
         return v;
     }
     public static JSONObject status(Context c,boolean live)throws Exception{
-        String path=live?"vehicle_data":"vehicle_data_cached";
+        String path="vehicle_data"; // Teslemetry caches this endpoint by default
         return request("GET",API+"/api/1/vehicles/"+vin(c)+"/"+path,token(c),null,null);
     }
     public static JSONObject command(Context c,String cmd,JSONObject data)throws Exception{
